@@ -1,0 +1,103 @@
+---
+// The layers under an open-source model. A tab list drawn as a stack of slabs:
+// choosing a layer pulls it out and shows what usually holds it back.
+import { LAYERS } from "@/data/layers";
+const start = LAYERS.findIndex((l) => l.id === "storage");
+---
+
+<div class="stack" data-stack>
+  <div class="slabs" role="tablist" aria-label="Layers of an AI system" aria-orientation="vertical">
+    {LAYERS.map((l, i) => (
+      <button type="button" role="tab" id={`tab-${l.id}`} aria-controls={`layer-${l.id}`} aria-selected={i === start ? "true" : "false"} tabindex={i === start ? 0 : -1} style={`z-index:${LAYERS.length - i}`}>
+        <svg viewBox="0 0 260 122" aria-hidden="true">
+          <path class="side" d="M2 52 130 102 130 120 2 70Z" />
+          <path class="side dark" d="M258 52 130 102 130 120 258 70Z" />
+          <path class="top" d="M130 2 258 52 130 102 2 52Z" />
+        </svg>
+        <span>{l.name}</span>
+      </button>
+    ))}
+  </div>
+  <div class="panels">
+    {LAYERS.map((l, i) => (
+      <section role="tabpanel" id={`layer-${l.id}`} aria-labelledby={`tab-${l.id}`} class:list={[{ on: i === start }]}>
+        <h3>{l.name}</h3>
+        <dl>
+          <div><dt>What often holds it back</dt><dd>{l.held}</dd></div>
+          <div><dt>What I change</dt><dd>{l.change}</dd></div>
+          <div><dt>What you get</dt><dd>{l.effect}</dd></div>
+        </dl>
+      </section>
+    ))}
+    <p class="soft note">Monitoring runs through every layer, so each change is judged on numbers.</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-stack]").forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
+    root.classList.add("ready");
+    const select = (i: number, focus = false) => {
+      tabs.forEach((tab, n) => {
+        tab.setAttribute("aria-selected", String(n === i));
+        tab.tabIndex = n === i ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")!)?.classList.toggle("on", n === i);
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(i));
+      tab.addEventListener("keydown", (e) => {
+        const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        select((to + tabs.length) % tabs.length, true);
+      });
+    });
+  });
+</script>
+
+<style>
+  .stack { display: grid; gap: 2.5rem clamp(2rem, 6vw, 5rem); }
+  .slabs { --row: clamp(3rem, 6vw, 3.75rem); --w: clamp(9rem, 26vw, 16rem); display: grid; padding-bottom: calc(var(--w) * 0.3); }
+  button {
+    position: relative; display: flex; align-items: flex-start; height: var(--row);
+    padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+    pointer-events: none;
+  }
+  svg { width: var(--w); flex: none; overflow: visible; transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .top, .side, button span { pointer-events: auto; }
+  .top { fill: #dbe4f4; stroke: var(--navy); stroke-width: 1.5; stroke-linejoin: round; }
+  .side { fill: #a9b9da; stroke: var(--navy); stroke-width: 1.5; stroke-linejoin: round; }
+  .side.dark { fill: #7f94c2; }
+  button span {
+    margin-left: clamp(0.75rem, 2vw, 1.5rem);
+    margin-top: calc(var(--w) * 0.2 - 0.75rem);
+    font-weight: 600; line-height: 1.25; padding: 0.15rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  button:hover .top { fill: #fff; }
+  button:hover span { border-color: var(--navy); }
+  [aria-selected="true"] svg { transform: translateX(8%); }
+  [aria-selected="true"] .top, [aria-selected="true"]:hover .top { fill: var(--signal); }
+  [aria-selected="true"] .side { fill: #dd9620; }
+  [aria-selected="true"] .side.dark { fill: #b97a12; }
+  [aria-selected="true"] span { border-color: var(--signal); margin-left: calc(clamp(0.75rem, 2vw, 1.5rem) + var(--w) * 0.08); }
+
+  .panels { align-self: center; }
+  h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-stretch: var(--wide); letter-spacing: -0.02em; }
+  dl { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
+  dt { font-weight: 650; }
+  dd { color: var(--slate); max-width: 52ch; }
+  section + section { margin-top: 2.5rem; }
+  .note { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
+
+  /* Without JavaScript every layer is readable; with it, one at a time.
+     Panels share one grid cell so the page doesn't jump between them. */
+  .ready .panels { display: grid; }
+  .ready section { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+  .ready section.on { visibility: visible; }
+
+  @media (min-width: 900px) { .stack { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { svg { transition: none; } }
+</style>

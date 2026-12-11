@@ -1,0 +1,162 @@
+---
+import { Image } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Flow from "@/components/Flow.astro";
+import Closing from "@/components/Closing.astro";
+import home from "@/assets/prajna-home.jpg";
+import scribble from "@/assets/prajna-scribble.jpg";
+import library from "@/assets/prajna-library.jpg";
+import { STUDIES, studyPath, type Study } from "@/data/work";
+import { getService } from "@/data/services";
+import { ID, abs, formatDate, isoDate, type Crumb } from "@/lib/schema";
+
+interface Props { study: Study }
+const { study: s } = Astro.props;
+const path = studyPath(s);
+const url = abs(path);
+const service = getService(s.service);
+const next = STUDIES[(STUDIES.indexOf(s) + 1) % STUDIES.length];
+const crumbs: Crumb[] = [
+  { label: "Home", href: "/" },
+  s.kind === "product" ? { label: "Products", href: "/products/" } : { label: "Work", href: "/work/" },
+  { label: s.name },
+];
+const og = `${s.kind === "product" ? "products" : "work"}/${s.slug}`;
+const isPrajna = s.slug === "prajna";
+const hasRefs = s.security?.items.some((i) => i.ref);
+const shots = [
+  { src: home, alt: "Prajna’s home screen with the story library and creation tools" },
+  { src: scribble, alt: "Prajna’s Scribble to 3D screen, where a child’s drawing becomes a finished picture" },
+  { src: library, alt: "Prajna’s story library, with popular, bedtime and animal stories" },
+];
+
+const article = {
+  "@type": "Article",
+  "@id": `${url}#article`,
+  headline: s.seoTitle,
+  description: s.description,
+  url,
+  mainEntityOfPage: url,
+  image: abs(`/og/${og}.png`),
+  datePublished: isoDate(s.updated),
+  dateModified: isoDate(s.updated),
+  author: { "@id": ID.person },
+  publisher: { "@id": ID.company },
+  isPartOf: { "@id": ID.website },
+  inLanguage: "en",
+  ...(isPrajna ? { about: { "@id": `${url}#app` } } : {}),
+};
+const app = {
+  "@type": "MobileApplication",
+  "@id": `${url}#app`,
+  name: "Prajna",
+  description: s.answer,
+  url: "https://prajnaai.org/",
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Android",
+  installUrl: s.links?.[0].href,
+  publisher: { "@id": ID.company },
+};
+---
+
+<Base title={s.seoTitle} description={s.description} og={og} type="article" published={isoDate(s.updated)} modified={isoDate(s.updated)} crumbs={crumbs} schema={isPrajna ? [article, app] : [article]}>
+  <article>
+    <PageHead crumbs={crumbs} title={s.name} lede={s.answer}>
+      {s.status && <p class:list={["status", { planned: !isPrajna }]}>{s.status}</p>}
+    </PageHead>
+
+    <div class="wrap body">
+      <aside aria-label="Project facts">
+        <dl>
+          <div><dt>My role</dt><dd>{s.role}</dd></div>
+          <div><dt>Who built it</dt><dd>{s.credit}</dd></div>
+          {s.where && <div><dt>Where</dt><dd>{s.where}</dd></div>}
+          {s.stack && <div><dt>Technology</dt><dd>{s.stack.join(", ")}</dd></div>}
+          <div><dt>Related service</dt><dd><a href={`/services/${service.slug}/`}>{service.name}</a></dd></div>
+          {s.links && <div><dt>Links</dt>{s.links.map((l) => <dd class="link"><a href={l.href}>{l.label}</a></dd>)}</div>}
+          <div><dt>Updated</dt><dd><time datetime={s.updated}>{formatDate(s.updated)}</time></dd></div>
+        </dl>
+      </aside>
+
+      <div class="main">
+        {s.results && (
+          <section>
+            <h2>Results</h2>
+            <dl class="results">{s.results.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
+          </section>
+        )}
+
+        {isPrajna && (
+          <div class="shots">
+            {shots.map((i) => <Image src={i.src} alt={i.alt} width={540} widths={[270, 540]} sizes="(min-width: 940px) 15rem, 60vw" />)}
+          </div>
+        )}
+
+        <section>
+          <h2>{s.kind === "product" ? `Why ${s.name}` : "The challenge"}</h2>
+          {s.challenge.map((p) => <p class="measure">{p}</p>)}
+        </section>
+
+        {s.flow && (
+          <section>
+            <h2>{s.flow.title}</h2>
+            <p class="soft">{s.flow.intro}</p>
+            <div class="fig"><Flow steps={s.flow.steps} across={s.flow.across} /></div>
+          </section>
+        )}
+
+        <section>
+          <h2>{s.decisionsTitle}</h2>
+          <div class="points">{s.decisions.map((d) => <div><h3>{d.title}</h3><p class="soft">{d.text}</p></div>)}</div>
+        </section>
+
+        {s.security && (
+          <section>
+            <h2>{s.security.title}</h2>
+            <div class="table-scroll" tabindex="0" role="region" aria-label={s.security.title}>
+              <table>
+                {hasRefs && <thead><tr><th scope="col">Threat</th><th scope="col">Control</th><th scope="col">OWASP reference</th></tr></thead>}
+                <tbody>{s.security.items.map((i) => <tr><th scope="row">{i.name}</th><td>{i.text}</td>{hasRefs && <td class="soft">{i.ref}</td>}</tr>)}</tbody>
+              </table>
+            </div>
+            {s.security.note && <p class="soft">{s.security.note}</p>}
+          </section>
+        )}
+
+        {s.next && <section><h2>{s.next.title}</h2><p class="measure">{s.next.text}</p></section>}
+
+        <p class="next">Next: <a href={studyPath(next)}>{next.name}</a></p>
+      </div>
+    </div>
+  </article>
+  <Closing {...s.cta} />
+</Base>
+
+<style>
+  .body { display: grid; gap: 3rem clamp(2.5rem, 5vw, 4.5rem); padding-block: clamp(3rem, 6vw, 5rem); }
+  aside dl { display: grid; gap: 1.4rem; font-size: 0.95rem; line-height: 1.5; }
+  aside dt { font-weight: 650; }
+  aside dd { color: var(--slate); }
+  aside .link { margin-top: 0.35rem; }
+  .main { display: grid; gap: clamp(3rem, 5vw, 4.25rem); min-width: 0; align-content: start; }
+  .main h2 { font-size: clamp(1.4rem, 2.4vw, 1.85rem); }
+  .main section > p { margin-top: 1rem; }
+  .fig { margin-top: 1.5rem; }
+  .results { margin-top: 1.5rem; display: grid; gap: 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+  .results div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; }
+  .results dd { font-size: clamp(1.8rem, 3vw, 2.4rem); font-stretch: var(--wide); font-weight: 680; letter-spacing: -0.03em; line-height: 1.05; }
+  .results dt { color: var(--slate); line-height: 1.4; }
+  .points { margin-top: 1.75rem; display: grid; gap: 1.75rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .points p { margin-top: 0.35rem; }
+  .table-scroll { margin-top: 1.25rem; }
+  tbody th { font-weight: 650; min-width: 9rem; }
+  thead + tbody td:nth-child(2) { min-width: 16rem; }
+  .shots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(12rem, 1fr); gap: 1rem; overflow-x: auto; }
+  .shots :global(img) { width: 100%; border-radius: 10px; }
+  .next { border-top: 1px solid var(--line); padding-top: 1.5rem; font-weight: 600; }
+  @media (min-width: 940px) {
+    .body { grid-template-columns: 16.5rem minmax(0, 1fr); }
+    aside dl { position: sticky; top: 6.5rem; }
+  }
+</style>

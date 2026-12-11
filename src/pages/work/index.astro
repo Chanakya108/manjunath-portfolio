@@ -1,0 +1,33 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import StudyList from "@/components/StudyList.astro";
+import Closing from "@/components/Closing.astro";
+import { PRODUCTS, PROJECTS, STUDIES, studyPath } from "@/data/work";
+import { listNode } from "@/lib/schema";
+
+const title = "Case Studies: AI Infrastructure, Security & Cloud";
+const description = "Case studies by Manjunath P: Prajna, GPU infrastructure for open-source models, AI security, compliance automation, cloud operations and data migration.";
+const crumbs = [{ label: "Home", href: "/" }, { label: "Work" }];
+const schema = [listNode("/work/", title, description, STUDIES.map((s) => ({ name: s.name, href: studyPath(s) })))];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead crumbs={crumbs} title="Work, and who did what" lede="Case studies from Manjunath P’s products, AI infrastructure work and earlier roles. Each one separates what I led, designed, secured or operated from what the engineering team built." />
+  <section class="section">
+    <div class="wrap group">
+      <h2>Products</h2>
+      <StudyList studies={PRODUCTS} />
+      <h2 class="second">Infrastructure, security and architecture</h2>
+      <StudyList studies={PROJECTS} />
+      <p class="soft measure note">Figures from earlier roles are as reported for those projects. Client names, internal diagrams and audit evidence stay confidential.</p>
+    </div>
+  </section>
+  <Closing />
+</Base>
+
+<style>
+  h2 { margin-bottom: 1.75rem; }
+  .second { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .note { margin-top: 2rem; }
+</style>

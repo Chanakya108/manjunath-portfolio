@@ -1,0 +1,30 @@
+---
+import type { Crumb } from "@/lib/schema";
+interface Props { crumbs: Crumb[]; title: string; lede?: string }
+const { crumbs, title, lede } = Astro.props;
+---
+
+<header class="head mist">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <ol>{crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol>
+    </nav>
+    <div class="cols">
+      <h1>{title}</h1>
+      <div class="side">
+        {lede && <p class="lede">{lede}</p>}
+        <slot />
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .head { padding-block: 1.5rem clamp(2.75rem, 6vw, 4.75rem); }
+  ol { display: flex; flex-wrap: wrap; font-size: 0.92rem; color: var(--slate); margin-bottom: clamp(2rem, 5vw, 3.5rem); }
+  li + li::before { content: "/"; margin-inline: 0.55rem; color: #8b97b3; }
+  li a { color: inherit; }
+  .cols { display: grid; gap: 1.75rem clamp(2rem, 5vw, 4.5rem); }
+  .side { display: grid; gap: 1.5rem; align-content: start; justify-items: start; max-width: 40rem; }
+  @media (min-width: 940px) { .cols { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+</style>

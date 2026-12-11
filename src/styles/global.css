@@ -1,0 +1,181 @@
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* Navy and cool paper, with one signal colour. Amber means "this is the live part":
+   the main action, the selected layer, the current step. Nothing else uses it. */
+:root {
+  --navy: #101d42;
+  --navy-raised: #1b2b59;
+  --paper: #ffffff;
+  --mist: #edf1f8;
+  --line: #cfd8e8;
+  --ink: #131e3d;
+  --slate: #4b5878;
+  --on-navy: #c3cee6;
+  --blue: #1d4ed8;
+  --signal: #ffb938;
+
+  --radius: 6px;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(4rem, 9vw, 7.5rem);
+  --wide: 115%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "Archivo Variable", system-ui, sans-serif;
+  font-size: 106.25%;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2, h3, h4 {
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+h1, h2 {
+  font-stretch: var(--wide);
+  font-weight: 680;
+  letter-spacing: -0.022em;
+}
+
+h1 { font-size: clamp(2.15rem, 4.6vw, 3.7rem); line-height: 1.05; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); }
+h3 { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.008em; line-height: 1.3; }
+
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+
+a { color: var(--blue); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.on-navy :focus-visible { outline-color: var(--signal); }
+
+.wrap {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section { padding-block: var(--section); }
+.mist { background: var(--mist); }
+.on-navy { background: var(--navy); color: #fff; }
+.on-navy a:not(.btn) { color: #fff; }
+
+.measure { max-width: 66ch; }
+.soft { color: var(--slate); }
+.on-navy .soft { color: var(--on-navy); }
+.lede { font-size: clamp(1.1rem, 1.6vw, 1.25rem); line-height: 1.55; }
+
+.section-head { max-width: 48rem; margin-bottom: clamp(2rem, 4vw, 3.25rem); }
+.section-head p { margin-top: 1rem; color: var(--slate); max-width: 62ch; }
+.on-navy .section-head p { color: var(--on-navy); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6rem 1.35rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 620;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-main { background: var(--signal); color: var(--navy); }
+.btn-main:hover { background: #ffc95f; }
+.btn-line { border-color: currentColor; color: inherit; }
+.btn-line:hover { background: rgb(255 255 255 / 0.1); }
+.btn-navy { background: var(--navy); color: #fff; }
+.btn-navy:hover { background: var(--navy-raised); }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.status::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #1f9d61;
+}
+.status.planned::before { background: none; border: 2px solid currentColor; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 20;
+  padding: 0.6rem 1rem;
+  background: var(--signal);
+  color: var(--navy);
+  font-weight: 600;
+}
+.skip:focus { top: 1rem; }
+
+/* Long-form text: articles */
+.prose > * + * { margin-top: 1.15rem; }
+.prose h2 { margin-top: 3rem; font-size: clamp(1.4rem, 2.4vw, 1.75rem); }
+.prose h3 { margin-top: 2rem; }
+.prose ul { list-style: disc; padding-left: 1.25rem; }
+.prose ol { list-style: decimal; padding-left: 1.4rem; }
+.prose li + li { margin-top: 0.45rem; }
+.prose code { font-size: 0.92em; background: var(--mist); padding: 0.1em 0.35em; border-radius: 3px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.95rem; line-height: 1.5; }
+th, td { text-align: left; vertical-align: top; padding: 0.85rem 1rem 0.85rem 0; border-bottom: 1px solid var(--line); }
+thead th { font-weight: 650; border-bottom: 2px solid var(--ink); }
+.table-scroll { overflow-x: auto; }
+.prose table { display: block; overflow-x: auto; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .btn { transition: background-color 140ms ease; }
+}
+
+@media print {
+  .site-header, .closing, .actions { display: none; }
+}

@@ -1,0 +1,129 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import { COMPANY, SITE } from "@/data/site";
+import { ID, pageNode } from "@/lib/schema";
+
+const title = `Contact ${SITE.name}: Start an AI Project`;
+const description = `Start a project with Manjunath P and ${COMPANY.name}, book a founder call, or talk about investment, partnership or a Healthcare OS pilot.`;
+const crumbs = [{ label: "Home", href: "/" }, { label: "Contact" }];
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || "";
+// The value doubles as the link fragment: /contact/#investment picks "Investment".
+const topics = [
+  ["project", "A project"],
+  ["call", "A founder call"],
+  ["investment", "Investment in Prajna or Healthcare OS"],
+  ["healthcare", "Healthcare OS design partnership"],
+  ["partnership", "A partnership"],
+];
+const page = pageNode("/contact/", title, description, { "@type": "ContactPage", about: { "@id": ID.person } });
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={[page]}>
+  <PageHead crumbs={crumbs} title="Start a project" lede={`Tell ${SITE.name} what you’re trying to run, secure or launch. Four short answers are enough to begin. You can also email ${SITE.email}.`} />
+
+  <section class="section">
+    <div class="wrap cols">
+      <form data-enquiry data-endpoint={endpoint} data-email={SITE.email} action={`mailto:${SITE.email}`} method="post" enctype="text/plain">
+        <div class="field">
+          <label for="topic">What would you like to talk about?</label>
+          <select id="topic" name="Topic">{topics.map(([v, l]) => <option value={l} data-topic={v}>{l}</option>)}</select>
+        </div>
+        <div class="field">
+          <label for="problem">What problem are you trying to solve?</label>
+          <textarea id="problem" name="Problem" rows="4" required></textarea>
+        </div>
+        <div class="field">
+          <label for="outcome">What would a good result look like? <span class="soft">(optional)</span></label>
+          <textarea id="outcome" name="Outcome" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label for="timeline">When do you need it?</label>
+          <select id="timeline" name="Timeline">
+            <option>I’m exploring</option><option>Within a month</option><option>In one to three months</option><option>Later than three months</option>
+          </select>
+        </div>
+        <div class="pair">
+          <div class="field"><label for="name">Your name</label><input id="name" name="Name" autocomplete="name" required /></div>
+          <div class="field"><label for="email">Work email</label><input id="email" name="Email" type="email" autocomplete="email" required /></div>
+        </div>
+        <div class="field"><label for="company">Company <span class="soft">(optional)</span></label><input id="company" name="Company" autocomplete="organization" /></div>
+        <button class="btn btn-navy" type="submit">{endpoint ? "Send enquiry" : "Write the email"}</button>
+        <p class="soft hint" role="status" data-status>{endpoint ? "Your details are used only to reply to you." : "This opens your email app with your answers filled in, ready to send."}</p>
+      </form>
+
+      <aside>
+        <div><h2>Email</h2><p><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p></div>
+        <div><h2>LinkedIn</h2><p><a href={SITE.linkedin} rel="me">{SITE.alternateName}</a></p></div>
+        <div>
+          <h2>Founder call</h2>
+          {SITE.bookingUrl ? <p><a href={SITE.bookingUrl}>Pick a time</a></p> : <p class="soft">Choose “A founder call” in the form and suggest a few times that suit you.</p>}
+        </div>
+        <div><h2>Investors and partners</h2><p class="soft">Use the same form and choose the topic that fits. See <a href="/products/#investors">our products</a> first.</p></div>
+        <div><h2>Company</h2><p class="soft"><a href={COMPANY.url}>{COMPANY.name}</a><br />{COMPANY.locality}, {COMPANY.region}, India</p></div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-enquiry]")!;
+  const status = form.querySelector<HTMLElement>("[data-status]")!;
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+
+  const pickTopic = () => {
+    const option = form.querySelector<HTMLOptionElement>(`option[data-topic="${CSS.escape(location.hash.slice(1))}"]`);
+    if (option) option.selected = true;
+  };
+  pickTopic();
+  addEventListener("hashchange", pickTopic);
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const answers = Object.fromEntries([...new FormData(form)].filter(([, v]) => String(v).trim())) as Record<string, string>;
+    const { endpoint, email } = form.dataset;
+
+    if (!endpoint) {
+      const body = Object.entries(answers).map(([k, v]) => `${k}: ${v}`).join("\n\n");
+      location.href = `mailto:${email}?subject=${encodeURIComponent(`${answers.Topic} (${answers.Name})`)}&body=${encodeURIComponent(body)}`;
+      status.textContent = `If your email app didn’t open, write to ${email}.`;
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = "Sending your enquiry…";
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(answers),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      form.reset();
+      status.textContent = "Enquiry sent. You’ll get a reply by email.";
+    } catch {
+      status.textContent = `Your enquiry wasn’t sent. Try again, or write to ${email}. Your answers are still here.`;
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+
+<style>
+  .cols { display: grid; gap: 3.5rem clamp(2.5rem, 7vw, 6rem); }
+  form { display: grid; gap: 1.5rem; justify-items: start; }
+  .field { display: grid; gap: 0.45rem; width: 100%; }
+  .pair { display: grid; gap: 1.5rem; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  label { font-weight: 620; }
+  label .soft { font-weight: 400; }
+  input, select, textarea {
+    width: 100%; min-height: 3rem; padding: 0.7rem 0.85rem;
+    font: inherit; color: inherit; background: var(--paper);
+    border: 1.5px solid #7f8cab; border-radius: var(--radius);
+  }
+  textarea { resize: vertical; }
+  .hint { font-size: 0.94rem; }
+  aside { display: grid; gap: 1.75rem; align-content: start; }
+  aside h2 { font-size: 1.05rem; font-stretch: 100%; letter-spacing: 0; font-weight: 650; }
+  @media (min-width: 940px) { .cols { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+</style>

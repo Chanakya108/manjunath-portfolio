@@ -1,0 +1,28 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import ArticleList from "@/components/ArticleList.astro";
+import Closing from "@/components/Closing.astro";
+import { getInsights } from "@/lib/insights";
+import { listNode } from "@/lib/schema";
+
+const articles = await getInsights();
+const title = "Insights on AI Infrastructure and Security";
+const description = "Practical writing by Manjunath P on GPU performance, storage and cost for open-source AI models, securing LLM and RAG systems, and building AI products.";
+const crumbs = [{ label: "Home", href: "/" }, { label: "Insights" }];
+const schema = [listNode("/insights/", title, description, articles.map((a) => ({ name: a.data.title, href: `/insights/${a.id}/` })))];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead crumbs={crumbs} title="Notes on running AI well" lede="Practical articles by Manjunath P on AI infrastructure, AI security, compliance and product building. Written for people who have to make the decision, not only read about it." />
+  <section class="section">
+    <div class="wrap">
+      <h2 class="sr-only">All articles</h2>
+      <ArticleList articles={articles} />
+      <p class="lab">See how we test models in the <a href="/lab/">AI infrastructure and security lab</a>.</p>
+    </div>
+  </section>
+  <Closing />
+</Base>
+
+<style>.lab { margin-top: 2rem; }</style>

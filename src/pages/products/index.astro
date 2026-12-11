@@ -1,0 +1,85 @@
+---
+import { Image } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Closing from "@/components/Closing.astro";
+import tablet from "@/assets/prajna-tablet.jpg";
+import { COMPANY } from "@/data/site";
+import { PRODUCTS, getStudy, studyPath } from "@/data/work";
+import { listNode } from "@/lib/schema";
+
+const title = `Products and Ventures from ${COMPANY.name}`;
+const description = `Prajna, an AI storybook app for children, is live on Google Play. Healthcare OS, an AI layer for hospitals, is in ideation. Both founded by Manjunath P.`;
+const crumbs = [{ label: "Home", href: "/" }, { label: "Products" }];
+const prajna = getStudy("prajna");
+const health = getStudy("healthcare-os");
+const schema = [listNode("/products/", title, description, PRODUCTS.map((p) => ({ name: p.name, href: studyPath(p) })))];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={schema}>
+  <PageHead crumbs={crumbs} title="Products we own and run" lede="Manjunath P founded two products at XAVI AI. Prajna, an AI storybook app for children, is live on Google Play. Healthcare OS, an AI operating system for hospitals, is in ideation and looking for design partners." />
+
+  <section class="section">
+    <div class="wrap row">
+      <Image class="pic" src={tablet} alt="Prajna on a tablet, showing the story of the day and popular stories" widths={[480, 800, 1400]} sizes="(min-width: 940px) 50vw, 100vw" loading="eager" />
+      <div class="text">
+        <h2>Prajna</h2>
+        <p class="status">{prajna.status}</p>
+        <dl>
+          <div><dt>Problem</dt><dd>Parents want screen time that gives something back, without ads.</dd></div>
+          <div><dt>For</dt><dd>Children aged 3 to 12, with a parent in control of the account.</dd></div>
+          <div><dt>What it does</dt><dd>Illustrated stories with narration in English and Indian languages, and tools that turn a child’s drawing into finished art.</dd></div>
+        </dl>
+        <div class="actions">
+          <a class="btn btn-navy" href={studyPath(prajna)}>Read the Prajna story</a>
+        </div>
+        <p><a href={prajna.links![0].href}>Get Prajna on Google Play</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section on-navy">
+    <div class="wrap row">
+      <div>
+        <h2>Healthcare OS</h2>
+        <p class="status planned">{health.status}</p>
+        <p class="soft lede">One intelligence layer across a hospital’s clinical, operational and administrative work. It is not a live product yet.</p>
+      </div>
+      <div class="text">
+        <dl>
+          <div><dt>Problem</dt><dd class="soft">Hospital knowledge is spread across departments and systems, and most AI assistants can’t show where an answer came from.</dd></div>
+          <div><dt>For</dt><dd class="soft">Hospitals, and the clinical and administrative teams inside them.</dd></div>
+          <div><dt>How to take part</dt><dd class="soft">Join as a design partner and test ideas on a real workflow.</dd></div>
+        </dl>
+        <div class="actions">
+          <a class="btn btn-main" href="/contact/#healthcare">Join as a design partner</a>
+          <a class="btn btn-line" href={studyPath(health)}>See the vision</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section mist" id="investors">
+    <div class="wrap row">
+      <h2>For investors</h2>
+      <div class="text">
+        <p>We’re in conversation with angel and venture investors about Prajna, and we’re shaping Healthcare OS with the same approach: research first, then a product small enough to test.</p>
+        <p>I’m happy to share product progress, the research behind both ideas and what we plan to do next.</p>
+        <div class="actions"><a class="btn btn-navy" href="/contact/#investment">Start an investor conversation</a></div>
+      </div>
+    </div>
+  </section>
+
+  <Closing title="Have a product idea of your own?" text="The approach behind Prajna is also a service: research, market fit, design and launch." label="Discuss your idea" />
+</Base>
+
+<style>
+  .row { display: grid; gap: 2.5rem clamp(2rem, 5vw, 4.5rem); }
+  .status { margin-top: 0.75rem; }
+  .lede { margin-top: 1.5rem; max-width: 40ch; }
+  .text { display: grid; gap: 1.5rem; align-content: center; }
+  dl { display: grid; gap: 1.1rem; }
+  dt { font-weight: 650; }
+  .pic { border-radius: 10px; width: 100%; align-self: center; }
+  @media (min-width: 940px) { .row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+</style>

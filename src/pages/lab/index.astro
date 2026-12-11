@@ -1,0 +1,56 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import ArticleList from "@/components/ArticleList.astro";
+import Flow from "@/components/Flow.astro";
+import Closing from "@/components/Closing.astro";
+import { getInsights } from "@/lib/insights";
+import { ID, pageNode } from "@/lib/schema";
+
+const articles = (await getInsights()).filter((a) => ["Lab", "Security"].includes(a.data.category));
+const title = "AI Infrastructure and Security Lab";
+const description = "How XAVI AI benchmarks open-source AI models: what is measured, how baselines are set, and how GPU, storage and caching changes are judged.";
+const crumbs = [{ label: "Home", href: "/" }, { label: "Insights", href: "/insights/" }, { label: "Lab" }];
+const steps = [
+  { name: "Baseline", text: "Run the model’s default setup and record every figure." },
+  { name: "Profile", text: "Time each stage to find the slowest one." },
+  { name: "Change one thing", text: "GPU, storage, cache, batching or precision." },
+  { name: "Repeat", text: "Same inputs, several runs, so luck is ruled out." },
+  { name: "Publish", text: "Setup, method, numbers and cost together." },
+];
+const measures = [
+  ["Latency", "Time from request to finished output, including the slowest requests"],
+  ["Throughput", "Finished outputs per hour at a set quality level"],
+  ["GPU utilisation", "How much of the card is in use, read alongside power and memory"],
+  ["Cold start", "Time from a new machine to its first usable output"],
+  ["Output quality", "The same prompts compared side by side before and after"],
+  ["Cost per output", "Total GPU cost divided by outputs worth keeping"],
+];
+---
+
+<Base title={title} description={description} crumbs={crumbs} schema={[pageNode("/lab/", title, description, { about: { "@id": ID.company } })]}>
+  <PageHead crumbs={crumbs} title="AI infrastructure and security lab" lede="XAVI AI’s lab studies how GPU usage, storage, caching and database design change an open-source model’s speed, quality and cost. It also covers practical security for LLM and agent systems.">
+    <p class="status planned">First benchmark in preparation</p>
+  </PageHead>
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>How we run a benchmark</h2><p>A number without a baseline proves nothing. Every result follows these steps, so you can repeat it on your own hardware.</p></div>
+      <Flow steps={steps} across="Across every run: the same model weights, so any gain comes from the infrastructure." />
+    </div>
+  </section>
+  <section class="section mist">
+    <div class="wrap split">
+      <h2>What we measure</h2>
+      <table><tbody>{measures.map(([name, text]) => <tr><th scope="row">{name}</th><td>{text}</td></tr>)}</tbody></table>
+    </div>
+  </section>
+  <section class="section"><div class="wrap"><h2 class="gap">From the lab</h2><ArticleList articles={articles} /></div></section>
+  <Closing title="Want this done on your workload?" text="An AI infrastructure performance audit applies the same method to your models and your traffic." label="Ask about an audit" />
+</Base>
+
+<style>
+  .split { display: grid; gap: 1.75rem clamp(2rem, 6vw, 5rem); }
+  th { font-weight: 650; min-width: 8.5rem; }
+  .gap { margin-bottom: 1.75rem; }
+  @media (min-width: 940px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+</style>

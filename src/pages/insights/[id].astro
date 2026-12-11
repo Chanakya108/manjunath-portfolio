@@ -1,0 +1,60 @@
+---
+import { render } from "astro:content";
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Closing from "@/components/Closing.astro";
+import { SITE } from "@/data/site";
+import { getService } from "@/data/services";
+import { getInsights } from "@/lib/insights";
+import { ID, abs, formatDate, isoDate } from "@/lib/schema";
+
+export const getStaticPaths = async () => (await getInsights()).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+
+const { entry } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const path = `/insights/${entry.id}/`;
+const modified = data.updated ?? data.published;
+const service = getService(data.service);
+const crumbs = [{ label: "Home", href: "/" }, { label: "Insights", href: "/insights/" }, { label: data.title }];
+const schema = [
+  {
+    "@type": "BlogPosting",
+    "@id": `${abs(path)}#article`,
+    headline: data.title,
+    description: data.description,
+    url: abs(path),
+    mainEntityOfPage: abs(path),
+    image: abs(`/og/insights/${entry.id}.png`),
+    datePublished: isoDate(data.published),
+    dateModified: isoDate(modified),
+    articleSection: data.category,
+    author: { "@id": ID.person },
+    publisher: { "@id": ID.company },
+    isPartOf: { "@id": ID.website },
+    inLanguage: "en",
+  },
+];
+---
+
+<Base title={data.seoTitle} description={data.description} og={`insights/${entry.id}`} type="article" published={isoDate(data.published)} modified={isoDate(modified)} crumbs={crumbs} schema={schema}>
+  <article>
+    <PageHead crumbs={crumbs} title={data.title}>
+      <p>By <a href="/about/" rel="author">{SITE.name}</a>, {SITE.role}<br /><span class="soft">Published <time datetime={data.published}>{formatDate(data.published)}</time>{data.updated && <>, updated <time datetime={data.updated}>{formatDate(data.updated)}</time></>}</span></p>
+    </PageHead>
+    <div class="wrap body">
+      <div class="prose"><Content /></div>
+      <aside><h2>Related service</h2><p><a href={`/services/${service.slug}/`}>{service.name}</a></p><p class="soft">{service.short}</p></aside>
+    </div>
+  </article>
+  <Closing />
+</Base>
+
+<style>
+  .body { display: grid; gap: 3rem clamp(2.5rem, 7vw, 6rem); padding-block: clamp(3rem, 6vw, 5rem); }
+  .prose { min-width: 0; max-width: 70ch; }
+  .prose > :global(p:first-child) { font-size: 1.2rem; line-height: 1.55; }
+  aside h2 { font-size: 1.05rem; font-stretch: 100%; letter-spacing: 0; }
+  aside p { margin-top: 0.4rem; }
+  @media (min-width: 940px) { .body { grid-template-columns: minmax(0, 1fr) 15rem; } }
+</style>

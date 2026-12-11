@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "@/lib/schema";
+interface Props { articles: CollectionEntry<"insights">[] }
+---
+
+<ul>
+  {Astro.props.articles.map(({ id, data }) => (
+    <li>
+      <h3><a href={`/insights/${id}/`}>{data.title}</a></h3>
+      <div>
+        <p>{data.description}</p>
+        <p class="soft meta">{data.category}, <time datetime={data.published}>{formatDate(data.published)}</time></p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li { position: relative; display: grid; gap: 0.6rem 3rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); font-stretch: var(--wide); letter-spacing: -0.015em; line-height: 1.2; }
+  a { color: inherit; text-decoration: none; }
+  a::after { content: ""; position: absolute; inset: 0; }
+  li:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--blue); }
+  .meta { margin-top: 0.4rem; font-size: 0.92rem; }
+  @media (min-width: 800px) { li { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+</style>

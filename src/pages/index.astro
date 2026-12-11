@@ -1,0 +1,204 @@
+---
+import { Image } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import Closing from "@/components/Closing.astro";
+import Faqs from "@/components/Faqs.astro";
+import Stack from "@/components/Stack.astro";
+import StudyList from "@/components/StudyList.astro";
+import portrait from "@/assets/manjunath-navy.jpg";
+import scribble from "@/assets/prajna-scribble.jpg";
+import library from "@/assets/prajna-library.jpg";
+import { APPROACH, COMPANY, HOME_FAQS, OUTCOMES, SITE } from "@/data/site";
+import { SERVICES } from "@/data/services";
+import { getStudy, studyPath } from "@/data/work";
+import { ID, faqNode, isoDate, pageNode } from "@/lib/schema";
+
+const core = ["ai-infrastructure", "ai-security", "product-strategy"].map((slug) => SERVICES.find((s) => s.slug === slug)!);
+const rest = SERVICES.filter((s) => !core.includes(s));
+const prajna = getStudy("prajna");
+const healthcare = getStudy("healthcare-os");
+const featured = ["open-source-model-infrastructure", "security-automation-compliance", "enterprise-data-platform-migration", "ai-security-in-practice"].map(getStudy);
+
+const page = pageNode("/", SITE.title, SITE.description, {
+  about: { "@id": ID.person },
+  mainEntity: { "@id": ID.person },
+  dateModified: isoDate(SITE.updated),
+});
+---
+
+<Base title={SITE.title} description={SITE.description} schema={[page, faqNode("/", HOME_FAQS)]}>
+  <section class="hero on-navy">
+    <div class="wrap hero-in">
+      <div class="copy">
+        <h1 set:html={SITE.headline.replace("high-performance", "<span style=\"white-space:nowrap\">high-performance</span>")} />
+        <p class="lede soft">{SITE.intro}</p>
+        <div class="actions">
+          <a class="btn btn-main" href="/contact/">Start a project</a>
+          <a class="btn btn-line" href="/work/">See our work</a>
+          <a class="btn btn-line" href={SITE.bookingUrl || "/contact/#call"}>Book a founder call</a>
+        </div>
+      </div>
+    </div>
+    <div class="photo">
+      <Image src={portrait} alt={`${SITE.name}, ${SITE.role}`} widths={[480, 768, 1024]} sizes="(min-width: 720px) 42vw, 100vw" loading="eager" fetchpriority="high" quality={78} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>How much better can an AI model get without changing the model?</h2>
+        <p>Often, quite a lot. A slow or expensive model is usually being held back by something around it. These are the layers I look at. Pick one.</p>
+      </div>
+      <Stack />
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Products we’re building</h2>
+        <p>{COMPANY.name} builds its own products too, so the advice we give clients is advice we’ve had to follow.</p>
+      </div>
+      <div class="products">
+        <article class="prajna">
+          <div class="shots">
+            <Image src={scribble} alt="Prajna’s Scribble to 3D screen, where a child’s drawing of an astronaut becomes a finished picture" width={540} widths={[270, 540]} sizes="(min-width: 940px) 17rem, 45vw" />
+            <Image src={library} alt="Prajna’s story library, with popular, bedtime and animal stories" width={540} widths={[270, 540]} sizes="(min-width: 940px) 17rem, 45vw" />
+          </div>
+          <div class="text">
+            <h3>{prajna.name}</h3>
+            <p class="status">{prajna.status}</p>
+            <p>An AI storybook and creativity app for children. I took it from an idea to a live product: market research, competitor analysis, launch and everything since.</p>
+            <a href={studyPath(prajna)}>Read the Prajna story</a>
+          </div>
+        </article>
+        <article class="health on-navy">
+          <h3>{healthcare.name}</h3>
+          <p class="status planned">{healthcare.status}</p>
+          <p class="soft">An AI operating system for hospitals. It answers from each hospital’s own protocols, connects departments and cites a source every time. We’re looking for hospitals and clinicians to shape it with us.</p>
+          <a href={studyPath(healthcare)}>See the Healthcare OS vision</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>What we do for clients</h2>
+        <p>Three things we lead with, and four that support them.</p>
+      </div>
+      <div class="core">
+        {core.map((s) => (
+          <article>
+            <h3><a href={`/services/${s.slug}/`}>{s.name}</a></h3>
+            <p>{s.short}</p>
+            <p class="soft">{s.outcome}</p>
+          </article>
+        ))}
+      </div>
+      <ul class="rest">
+        {rest.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a><span class="soft">{s.short}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Before {COMPANY.name}: 8.5+ years keeping enterprise systems running</h2>
+        <p>Results from my earlier roles in cloud, DevOps and security.</p>
+      </div>
+      <dl class="outcomes">
+        {OUTCOMES.map((o) => (
+          <div><dt>{o.label}, <a href={o.href}>{o.where}</a></dt><dd>{o.value}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Selected work</h2>
+        <p>Each case study says what I led, what the team built and how the result was reached.</p>
+      </div>
+      <StudyList studies={featured} />
+      <p class="more"><a href="/work/">See all case studies</a></p>
+    </div>
+  </section>
+
+  <section class="section on-navy">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>My role is direction, not code</h2>
+        <p>I lead on what to build, how it is architected, how it is secured and how it runs. {COMPANY.name}’s engineers write the code under that direction, supported by AI-assisted development. Every project follows the same order.</p>
+      </div>
+      <ol class="approach">
+        {APPROACH.map((a) => <li><h3>{a.name}</h3><p class="soft">{a.text}</p></li>)}
+      </ol>
+      <p class="more"><a href="/about/">Read my story</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap"><Faqs faqs={HOME_FAQS} /></div>
+  </section>
+
+  <Closing />
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; }
+  .copy { padding-block: clamp(2.5rem, 5vw, 4rem); }
+  .copy .lede { margin-top: 1.5rem; max-width: 56ch; }
+  .copy .actions { margin-top: 2.25rem; }
+  .photo { position: relative; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+  /* The photo is already toned navy; this fades its edge into the hero */
+  .photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--navy) 0%, rgb(16 29 66 / 0) 30%); }
+  @media (max-width: 719px) { .photo { aspect-ratio: 1 / 1; max-height: 30rem; width: 100%; } }
+  @media (min-width: 720px) {
+    .hero-in { position: relative; z-index: 2; min-height: min(43rem, calc(100svh - 4.25rem)); display: grid; align-items: center; }
+    .copy { width: 58%; }
+    .photo { position: absolute; inset: 0 0 0 auto; width: 42%; }
+    .photo::after { background: linear-gradient(to right, var(--navy) 0%, rgb(16 29 66 / 0) 50%); }
+  }
+
+  .products { display: grid; gap: 1.5rem; }
+  .prajna { background: var(--paper); border-radius: 10px; padding: clamp(1.25rem, 3vw, 2.25rem); display: grid; gap: 2rem; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .shots :global(img) { border-radius: 10px; width: 100%; }
+  .products h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-stretch: var(--wide); letter-spacing: -0.02em; }
+  .products .status { margin: 0.6rem 0 1.1rem; }
+  .products article a { display: inline-block; margin-top: 1.4rem; font-weight: 600; }
+  .text { align-self: end; }
+  .health { border-radius: 10px; padding: clamp(1.5rem, 3vw, 2.25rem); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+  @media (min-width: 1000px) {
+    .products { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+    .prajna { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  }
+
+  .core { display: grid; gap: 2.5rem clamp(2rem, 4vw, 3.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .core article { border-top: 4px solid var(--navy); padding-top: 1.25rem; }
+  .core h3 { font-size: 1.4rem; font-stretch: 108%; letter-spacing: -0.015em; line-height: 1.2; }
+  .core h3 a { color: inherit; }
+  .core p { margin-top: 0.8rem; }
+  .rest { margin-top: 3.5rem; display: grid; gap: 1.5rem clamp(2rem, 4vw, 3.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+  .rest a { font-weight: 620; }
+  .rest span { display: block; margin-top: 0.2rem; }
+
+  .outcomes { display: grid; gap: 2rem clamp(1.5rem, 3vw, 2.5rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
+  .outcomes div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.5rem; }
+  .outcomes dd { font-size: clamp(2rem, 3.6vw, 2.75rem); font-stretch: var(--wide); font-weight: 680; letter-spacing: -0.03em; line-height: 1; }
+  .outcomes dt { line-height: 1.45; max-width: 26ch; }
+
+  .more { margin-top: 2rem; font-weight: 600; }
+
+  .approach { display: grid; gap: 2rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+  .approach li { position: relative; padding-top: 1.6rem; }
+  .approach li::before { content: ""; position: absolute; left: 0; top: 0; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--signal); }
+  .approach li:not(:last-child)::after { content: ""; position: absolute; left: 1.1rem; right: -1.15rem; top: 0.32rem; height: 2px; background: #3a4d82; }
+  .approach p { margin-top: 0.35rem; font-size: 0.95rem; line-height: 1.5; }
+</style>

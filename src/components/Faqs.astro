@@ -1,0 +1,22 @@
+---
+import type { Faq } from "@/data/site";
+interface Props { faqs: Faq[]; title?: string }
+const { faqs, title = "Common questions" } = Astro.props;
+---
+
+<div class="faqs">
+  <h2>{title}</h2>
+  <div>
+    {faqs.map((f) => <section><h3>{f.q}</h3><p>{f.a}</p></section>)}
+  </div>
+</div>
+
+<style>
+  .faqs { display: grid; gap: 2rem clamp(2rem, 6vw, 5rem); }
+  section + section { margin-top: 2rem; }
+  p { margin-top: 0.5rem; color: var(--slate); max-width: 68ch; }
+  @media (min-width: 940px) {
+    .faqs { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+    h2 { position: sticky; top: 6.5rem; align-self: start; }
+  }
+</style>

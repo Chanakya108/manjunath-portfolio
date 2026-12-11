@@ -1,0 +1,77 @@
+---
+import "@/styles/global.css";
+import fontUrl from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import { SITE } from "@/data/site";
+import { abs, breadcrumbNode, companyNode, personNode, websiteNode, type Crumb } from "@/lib/schema";
+
+interface Props {
+  /** The name is added after it when the whole title still fits in search results. */
+  title: string;
+  description: string;
+  /** Preview image path under /og/, without extension. */
+  og?: string;
+  type?: "website" | "article" | "profile";
+  published?: string;
+  modified?: string;
+  noindex?: boolean;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+}
+
+const { title, description, og = "default", type = "website", published, modified, noindex = false, crumbs, schema = [] } = Astro.props;
+
+const withName = `${title} | ${SITE.name}`;
+const fullTitle = title.includes(SITE.name) || withName.length > 60 ? title : withName;
+const canonical = abs(Astro.url.pathname);
+const image = abs(`/og/${og}.png`);
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [websiteNode(), personNode(), companyNode(), ...schema, ...(crumbs ? [breadcrumbNode(canonical, crumbs)] : [])],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.name} />
+    <meta name="theme-color" content="#101d42" />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonical} />}
+    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
+
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name}: Insights`} href="/rss.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
+    {type === "article" && <meta property="article:author" content={abs("/about/")} />}
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(graph).replace(/</g, "\\u003c")} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+  </body>
+</html>

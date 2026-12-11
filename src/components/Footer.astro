@@ -1,0 +1,50 @@
+---
+import { COMPANY, SITE } from "@/data/site";
+import { SERVICES } from "@/data/services";
+import { PRODUCTS, studyPath } from "@/data/work";
+---
+
+<footer class="on-navy">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <p class="name">{SITE.name}</p>
+        <p class="soft">{SITE.jobTitle}, <a href={COMPANY.url}>{COMPANY.name}</a><br />{COMPANY.locality}, {COMPANY.region}, India</p>
+      </div>
+      <nav aria-label="Services">
+        <h2>Services</h2>
+        <ul>{SERVICES.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}</ul>
+      </nav>
+      <nav aria-label="Site">
+        <h2>Explore</h2>
+        <ul>
+          {PRODUCTS.map((p) => <li><a href={studyPath(p)}>{p.name}</a></li>)}
+          <li><a href="/work/">Case studies</a></li>
+          <li><a href="/lab/">AI infrastructure and security lab</a></li>
+          <li><a href="/insights/">Insights</a></li>
+          <li><a href="/about/">About</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Contact</h2>
+        <ul>
+          <li><a href="/contact/">Start a project</a></li>
+          <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+          <li><a href={SITE.linkedin} rel="me">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="legal soft">© {new Date().getFullYear()} {SITE.name}</p>
+  </div>
+</footer>
+
+<style>
+  footer { padding-block: clamp(3rem, 6vw, 4.5rem) 2rem; font-size: 0.95rem; }
+  .grid { display: grid; gap: 2.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+  .name { font-stretch: var(--wide); font-weight: 680; font-size: 1.15rem; margin-bottom: 0.6rem; }
+  h2 { font-size: 1rem; font-stretch: 100%; letter-spacing: 0; font-weight: 650; margin-bottom: 0.8rem; }
+  li + li { margin-top: 0.5rem; }
+  li a { text-decoration: none; color: var(--on-navy) !important; }
+  li a:hover { text-decoration: underline; color: #fff !important; }
+  .legal { margin-top: 3rem; font-size: 0.88rem; }
+</style>

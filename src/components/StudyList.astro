@@ -1,0 +1,28 @@
+---
+import { studyPath, type Study } from "@/data/work";
+interface Props { studies: Study[]; level?: "h2" | "h3" }
+const { studies, level: Tag = "h3" } = Astro.props;
+---
+
+<ul class="list">
+  {studies.map((s) => (
+    <li>
+      <Tag class="t"><a href={studyPath(s)}>{s.name}</a></Tag>
+      <div>
+        <p>{s.short}</p>
+        {(s.status || s.where) && <p class="soft meta">{s.status ?? `At ${s.where}`}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li { position: relative; display: grid; gap: 0.6rem 3rem; padding-block: 1.6rem; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  .t { font-size: clamp(1.2rem, 2vw, 1.5rem); font-stretch: var(--wide); font-weight: 650; letter-spacing: -0.015em; line-height: 1.2; }
+  a { color: inherit; text-decoration: none; }
+  a::after { content: ""; position: absolute; inset: 0; }
+  li:hover a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--blue); }
+  .meta { margin-top: 0.3rem; font-size: 0.92rem; }
+  @media (min-width: 800px) { li { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+</style>

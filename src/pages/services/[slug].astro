@@ -1,0 +1,90 @@
+---
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Faqs from "@/components/Faqs.astro";
+import StudyList from "@/components/StudyList.astro";
+import Closing from "@/components/Closing.astro";
+import { ENGAGEMENTS, SERVICES } from "@/data/services";
+import { getStudy } from "@/data/work";
+import { getInsights } from "@/lib/insights";
+import { ID, abs, faqNode, pageNode } from "@/lib/schema";
+
+export const getStaticPaths = () => SERVICES.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+
+const { service: s } = Astro.props;
+const path = `/services/${s.slug}/`;
+const crumbs = [{ label: "Home", href: "/" }, { label: "Services", href: "/services/" }, { label: s.name }];
+const offers = ENGAGEMENTS.filter((e) => e.service === s.slug);
+const articles = (await getInsights()).filter((a) => a.data.service === s.slug);
+
+const schema = [
+  pageNode(path, s.seoTitle, s.description, { mainEntity: { "@id": `${abs(path)}#service` } }),
+  {
+    "@type": "Service",
+    "@id": `${abs(path)}#service`,
+    name: s.name,
+    description: s.answer,
+    url: abs(path),
+    serviceType: s.serviceType,
+    provider: { "@id": ID.company },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: s.name,
+      itemListElement: s.includes.map((i) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: i.name, description: i.text } })),
+    },
+  },
+  faqNode(path, s.faqs),
+];
+---
+
+<Base title={s.seoTitle} description={s.description} og={`services/${s.slug}`} crumbs={crumbs} schema={schema}>
+  <PageHead crumbs={crumbs} title={s.heading} lede={s.answer}>
+    <a class="btn btn-navy" href="/contact/#project">Start a project</a>
+  </PageHead>
+
+  <section class="section">
+    <div class="wrap split">
+      <h2>Signs you need this</h2>
+      <ul class="signs">{s.signs.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section mist">
+    <div class="wrap">
+      <h2>What’s included</h2>
+      <div class="includes">{s.includes.map((i) => <div><h3>{i.name}</h3><p class="soft">{i.text}</p></div>)}</div>
+      <div class="outcome">
+        <h3>What you have at the end</h3>
+        <p>{s.outcome}</p>
+        {offers.map((o) => <p class="soft">A good way to start: <strong>{o.name}</strong>. {o.text}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="gap">Related work</h2>
+      <StudyList studies={s.proof.map(getStudy)} />
+      {articles.length > 0 && (
+        <p class="read">Further reading: {articles.map((a) => <a href={`/insights/${a.id}/`}>{a.data.title}</a>)}</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section mist"><div class="wrap"><Faqs faqs={s.faqs} /></div></section>
+  <Closing />
+</Base>
+
+<style>
+  .split { display: grid; gap: 1.75rem clamp(2rem, 6vw, 5rem); }
+  .signs { display: grid; gap: 1rem; font-size: 1.12rem; }
+  .signs li { padding-left: 1.75rem; position: relative; }
+  .signs li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 0.7rem; height: 0.7rem; border: 2px solid var(--navy); transform: rotate(45deg) scale(0.85); background: var(--signal); }
+  .includes { margin-top: 2.25rem; display: grid; gap: 2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .includes p { margin-top: 0.3rem; }
+  .outcome { margin-top: 3rem; padding: clamp(1.25rem, 3vw, 2rem); background: var(--paper); border-radius: 10px; }
+  .outcome p { margin-top: 0.5rem; max-width: 70ch; }
+  .gap { margin-bottom: 1.75rem; }
+  .read { margin-top: 2rem; }
+  @media (min-width: 940px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+</style>

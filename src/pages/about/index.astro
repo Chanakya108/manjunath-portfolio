@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import Base from "@/layouts/Base.astro";
+import PageHead from "@/components/PageHead.astro";
+import Closing from "@/components/Closing.astro";
+import portrait from "@/assets/manjunath.jpeg";
+import { COMPANY, SITE } from "@/data/site";
+import { ID, isoDate, pageNode } from "@/lib/schema";
+
+const title = `About Manjunath P, Founder & CEO of ${COMPANY.name}`;
+const description = `Manjunath P is Founder & CEO of ${COMPANY.name}, with 8.5+ years in cloud, DevSecOps, security and compliance, now applied to AI infrastructure and products.`;
+const crumbs = [{ label: "Home", href: "/" }, { label: "About" }];
+const page = pageNode("/about/", title, description, {
+  "@type": "ProfilePage",
+  mainEntity: { "@id": ID.person },
+  dateModified: isoDate(SITE.updated),
+});
+---
+
+<Base title={title} description={description} type="profile" crumbs={crumbs} schema={[page]}>
+  <PageHead crumbs={crumbs} title="I make AI work in production" lede={`Manjunath P is the Founder & CEO of ${COMPANY.name}. The role is to lead the architecture, security and product direction of AI systems, backed by 8.5+ years in cloud, DevSecOps, cybersecurity and compliance.`} />
+
+  <section class="section">
+    <div class="wrap cols">
+      <aside>
+        <Image class="face" src={portrait} alt={`Portrait of ${SITE.name}`} widths={[400, 800]} sizes="(min-width: 940px) 22rem, 100vw" loading="eager" />
+        <dl>
+          <div><dt>Role</dt><dd>{SITE.jobTitle}, <a href={COMPANY.url}>{COMPANY.name}</a></dd></div>
+          <div><dt>Also known as</dt><dd>{SITE.alternateName}</dd></div>
+          <div><dt>Company based in</dt><dd>{COMPANY.locality}, {COMPANY.region}, India</dd></div>
+          <div><dt>Focus</dt><dd>AI infrastructure, AI security, cloud and DevSecOps, compliance, product strategy</dd></div>
+          <div><dt>Products</dt><dd><a href="/products/prajna/">Prajna</a> (live), <a href="/products/healthcare-os/">Healthcare OS</a> (in ideation)</dd></div>
+          <div><dt>Profile</dt><dd><a href={SITE.linkedin} rel="me">LinkedIn</a></dd></div>
+        </dl>
+      </aside>
+
+      <div class="prose measure">
+        <p class="lede">I’m Manjunath P, Founder & CEO of {COMPANY.name}. I make AI work in production: securely, reliably and at a cost that makes business sense.</p>
+
+        <h2>From servers and audits</h2>
+        <p>My background is 8.5+ years in cloud architecture, DevOps, cybersecurity and compliance. I have designed and operated enterprise platforms on AWS and Azure, managed 100+ servers, automated secure software delivery, migrated large data estates and taken systems through ISO 27001, SOC 2 and PCI DSS.</p>
+
+        <h2>To AI infrastructure</h2>
+        <p>Today I apply that discipline to AI. I work on open-source video, image and audio models and LLMs from the infrastructure side, because the way GPUs, storage, caching and databases are set up decides how good, how fast and how costly a model’s output is.</p>
+        <p>I understand how these models work at the core. That lets me see where an existing model is being held back, and what will improve it.</p>
+
+        <h2>To building products</h2>
+        <p>I am also a product founder. I took <a href="/products/prajna/">Prajna</a>, our app for kids, from an idea to a live product: market research, competitor analysis, market fit, launch, maintenance and continuous enhancement. I lead our funding conversations with angel and venture investors, and I am now shaping an AI operating system for hospitals, <a href="/products/healthcare-os/">Healthcare OS</a>.</p>
+
+        <h2>Why {COMPANY.name} exists</h2>
+        <p>A founder has to own both sides of a product. The business side is the idea, the research, the market, the launch and the funding. The platform side is the architecture, the security, the deployment and everything that happens at 3 a.m. {COMPANY.name} brings both sides to one table, for our own products and for our clients’.</p>
+
+        <h2>How I lead</h2>
+        <p>My role is direction, not code. I lead on what to build, how it is architected, how it is secured and how it runs. {COMPANY.name}’s engineers and AI-assisted development write the code under that direction.</p>
+        <p>The order stays the same every time: research, design, secure, deploy, monitor, improve.</p>
+
+        {SITE.certifications.length > 0 && (
+          <h2>Certifications</h2>
+          <ul>{SITE.certifications.map((c) => <li>{c.name}, {c.issuer}</li>)}</ul>
+        )}
+      </div>
+    </div>
+  </section>
+  <Closing title="Let’s talk about what you’re building." />
+</Base>
+
+<style>
+  .cols { display: grid; gap: 3rem clamp(2.5rem, 6vw, 5.5rem); }
+  .face { border-radius: 10px; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  dl { display: grid; gap: 1.1rem; margin-top: 1.75rem; font-size: 0.95rem; }
+  dt { font-weight: 650; }
+  dd { color: var(--slate); }
+  @media (min-width: 940px) { .cols { grid-template-columns: 22rem minmax(0, 1fr); } }
+</style>
