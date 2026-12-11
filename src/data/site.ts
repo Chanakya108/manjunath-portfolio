@@ -27,7 +27,7 @@ export const SITE = {
   title: `Manjunath P | Founder & CEO, ${COMPANY.name} | AI Infrastructure`,
   description: `Manjunath P, Founder & CEO of ${COMPANY.name}: secure AI and cloud infrastructure, open-source model performance, compliance, and AI products like Prajna.`,
   // The last real change to the site's main content (YYYY-MM-DD).
-  updated: "2026-12-10",
+  updated: "2026-12-11",
   email: "contact@xxavi.com",
   linkedin: "https://www.linkedin.com/in/manjunath-terdal/",
   // A calendar link (Cal.com, Calendly). Empty: founder calls go through the enquiry form.
@@ -108,6 +108,10 @@ export const HOME_FAQS: Faq[] = [
   {
     q: "Can infrastructure alone improve an open-source AI model’s results?",
     a: "Often, yes. The model’s weights stay the same, but GPU choice, batching, precision, storage speed and caching decide how fast it responds, how many requests it handles and what each output costs. Freed-up time and memory can also be spent on higher-quality settings, such as more steps or higher resolution.",
+  },
+  {
+    q: "Why did XAVI AI choose Belagavi?",
+    a: "XAVI AI is based in Belagavi to help tier 2 cities grow and to give skilled local people serious technology work close to home. The economics are better too: land, office space and hiring quality talent all cost less than in a metro, so more of each budget goes into the product. The choice is inspired by Sridhar Vembu, the Zoho co-founder who showed that world-class software can be built outside the big cities.",
   },
   {
     q: "How do I start a project with XAVI AI?",
